@@ -2,7 +2,7 @@ window.STUDY = {
   "id": "subagreement",
   "version": "pilot04_blowbyblow",
   "endpoint": "https://script.google.com/macros/s/AKfycby0CNvOxVTUYkx6X1Nub8um-EMBbKC-Q0NnQjBzRJ083U9xajyGCb6WGkHRMVQ6dMse/exec",
-  "completionUrl": "",
+  "completionUrl": "https://app.prolific.com/submissions/complete?cc=C1PXGB0C",
   "timing": { "minReadMs": 2000, "msPerWord": 250, "typingMs": 1300, "assignTimeoutMs": 5000 },
   "conditions": [
     { "id": "A_step_mid", "label": "A: step by step, rated before Alex replies", "format": "steps", "note": "Thread stops at Taylor's slide request. Ratings asked before Alex responds." },
