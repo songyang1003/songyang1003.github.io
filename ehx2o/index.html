@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Research Study</title>
+<style>
+:root{color-scheme:light;--bg:#eef0f4;--card:#fff;--ink:#15171c;--mute:#5d6572;--rule:#d9dde3;--accent:#2f4f8f;--accentbg:#e9eef8;--tay:#2f4f8f;--alx:#b4561f;--taybg:#e9eef8;--alxbg:#fbeee4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.15;text-wrap:balance;margin:0 0 .5em}
+button,input,select,textarea{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.panel{background:#222;color:#fff;padding:12px max(4vw,16px)}
+.panel .row{max-width:880px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}
+.panel label{display:grid;gap:4px;font-size:13px}
+.panel select{min-height:38px;padding:6px 10px;border-radius:6px;border:0;background:#fff;color:#15171c}
+.panel .tag{font-size:13px;opacity:.85;flex-basis:100%}
+
+.wrap{padding:clamp(20px,4vw,48px) max(4vw,16px)}
+.card{max-width:720px;margin:0 auto;background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:clamp(22px,4vw,40px)}
+.prog{height:6px;background:var(--rule);border-radius:3px;margin-bottom:26px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.card p{margin:0 0 1em;max-width:66ch}
+.foot{display:flex;justify-content:flex-end;margin-top:26px}
+.next{min-height:44px;padding:8px 26px;border:0;border-radius:6px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+.next:disabled{opacity:.35;cursor:not-allowed}
+.next:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.small{font-size:13px;color:var(--mute)}
+.err{color:#b3261e;font-size:14px;min-height:1.2em;margin-top:6px}
+.lbl{display:block;font-weight:500;margin-bottom:8px}
+.q{margin:0 0 26px}
+.field{display:grid;gap:6px;max-width:320px}
+.field input,.field select{min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;background:#fff;font-size:16px}
+textarea{width:100%;min-height:90px;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;font-size:16px}
+.consent{font-size:15px;max-height:420px;overflow:auto;border:1px solid var(--rule);border-radius:8px;padding:16px 18px;margin-bottom:18px}
+.choice{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer}
+.choice input{margin-top:5px;accent-color:var(--accent);width:18px;height:18px}
+
+/* ----- messaging thread (conditions A and B) ----- */
+.intro{background:var(--accentbg);border-left:3px solid var(--accent);padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 18px}
+.thread{border:1px solid var(--rule);border-radius:12px;overflow:hidden;margin:6px 0 22px;background:#fafbfc}
+.thead{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--rule);font-weight:600;font-size:15px}
+.thead small{font-weight:400;color:var(--mute)}
+.tlines{padding:16px;display:grid;gap:14px;align-content:start}
+.live .tlines{min-height:330px}
+.msg{display:grid;grid-template-columns:36px 1fr;gap:10px;animation:up .35s ease-out}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+.tay .av{background:var(--tay)}.alx .av{background:var(--alx)}
+.who{font-size:13px;font-weight:600;margin-bottom:2px}
+.tay .who{color:var(--tay)}.alx .who{color:var(--alx)}
+.bub{display:inline-block;padding:9px 13px;border-radius:4px 12px 12px 12px}
+.tay .bub{background:var(--taybg)}.alx .bub{background:var(--alxbg)}
+.file{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:7px 11px;border:1px solid var(--rule);border-radius:8px;background:#fff;font-size:14px}
+.file b{display:inline-block;width:22px;height:22px;border-radius:4px;background:#c43e1c;color:#fff;font-size:11px;line-height:22px;text-align:center}
+.typing{font-size:13px;color:var(--mute);font-style:italic;display:flex;align-items:center;gap:8px}
+.typing i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mute);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+.note{text-align:center;font-style:italic;color:var(--mute);font-size:14.5px;animation:up .35s ease-out}
+.day{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px;animation:up .35s ease-out}
+.day:before,.day:after{content:"";flex:1;height:1px;background:var(--rule)}
+.recap .msg,.recap .note,.recap .day{animation:none}
+.recap .tlines{font-size:15px}
+.wait{font-size:13px;color:var(--mute);padding:0 16px 14px}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+
+/* ----- written summary (condition C) ----- */
+.summary{border:1px solid var(--rule);border-radius:10px;background:#fff;margin:6px 0 22px;overflow:hidden}
+.summary .shead{padding:10px 16px;background:#f3f4f6;border-bottom:1px solid var(--rule);font-weight:600;font-size:15px}
+.summary .sbody{padding:16px 20px}
+.summary .sbody p{margin:0 0 .9em}
+
+/* ----- items ----- */
+.likert{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.likert label{display:grid;justify-items:center;gap:4px;font-size:13px;padding:8px 0;border:1px solid var(--rule);border-radius:6px;cursor:pointer;min-height:44px}
+.likert input{accent-color:var(--accent);width:18px;height:18px}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mute);margin-top:4px}
+.circles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.circles label{display:grid;justify-items:center;gap:6px;font-size:13px;padding:8px 4px;border:1px solid var(--rule);border-radius:8px;cursor:pointer;text-align:center}
+.circles img{width:100%;height:auto}
+.circles input{accent-color:var(--accent);width:18px;height:18px}
+.split{display:grid;gap:10px}
+.split .row{display:grid;grid-template-columns:1fr 90px;gap:12px;align-items:center}
+.split input{min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:6px;font-size:16px;width:100%}
+.total{font-weight:600}
+table.sp{border-collapse:collapse;margin:8px 0 14px}
+table.sp td{border:1px solid #888;padding:3px 12px}
+.hid{color:#fff;user-select:none}
+.done{text-align:center;padding:14px 0}
+.done a{display:inline-block;margin-top:10px;min-height:44px;padding:10px 26px;border-radius:6px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none}
+.debrief{text-align:left;border-top:1px solid var(--rule);margin-top:20px;padding-top:16px;font-size:15px}
+</style>
+<script src="study.js"></script>
+</head>
+<body>
+
+<div class="panel" id="panel" hidden aria-label="Researcher controls">
+  <div class="row">
+    <span class="tag">Debug mode: participants never see this strip. Debug rows are saved with debug = 1. Changing a setting restarts the survey.</span>
+    <label>Group<select id="cond"></select></label>
+    <label>Speed<select id="spd"><option value="1">Real time</option><option value="4">4×</option></select></label>
+  </div>
+</div>
+
+<main class="wrap"><div class="card">
+  <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  <div id="page"></div>
+  <div class="foot"><button class="next" id="next" type="button">Next →</button></div>
+</div></main>
+
+
+<script>
+(function () {
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  var DEBUG = params.get("debug") === "1";
+  var ST = window.STUDY, DRAFT = false;
+  if (params.get("draft") === "1") {
+    try { var dr = localStorage.getItem("study_draft"); if (dr) { ST = JSON.parse(dr); DRAFT = true; } } catch (e) {}
+  }
+  var ENDPOINT = ST.endpoint || "", HAS_ENDPOINT = ENDPOINT.indexOf("http") === 0;
+  var T = ST.timing;
+  var CONDS = ST.conditions.map(function (c) { return c.id; });
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { cond: null, spd: Number(params.get("speed")) || 1, source: "" };
+  var D = {};
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var cdef = function () { return ST.conditions.filter(function (c) { return c.id === S.cond; })[0]; };
+  var isStep = function () { return cdef().format === "steps"; };
+
+  function resetData() {
+    D = {
+      study_id: ST.id, study_version: ST.version, page_path: location.pathname,
+      session_id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)),
+      debug: DEBUG || DRAFT ? 1 : 0, cond: S.cond, assign_source: S.source, start_time: new Date().toString(),
+      user_agent: navigator.userAgent, screen_width: window.innerWidth
+    };
+    params.forEach(function (v, k) { if (["cond", "debug", "speed", "draft"].indexOf(k) < 0) D["url_" + k] = v; });
+  }
+
+  // ---------- condition assignment: equal allocation from the server, random fallback ----------
+  function assignCondition(sessionId) {
+    var forced = params.get("cond");
+    if (CONDS.indexOf(forced) >= 0) return Promise.resolve({ cond: forced, source: "url" });
+    var local = function (why) { return { cond: CONDS[Math.floor(Math.random() * CONDS.length)], source: "local_random" + (why ? ":" + why : "") }; };
+    if (!HAS_ENDPOINT) return Promise.resolve(local("no_endpoint"));
+    var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, T.assignTimeoutMs || 5000);
+    var url = ENDPOINT + "?action=assign&version=" + encodeURIComponent(ST.version) + "&session=" + encodeURIComponent(sessionId) +
+      "&conds=" + encodeURIComponent(CONDS.join(",")) + "&debug=" + (DEBUG || DRAFT ? 1 : 0);
+    return fetch(url, { signal: ctl.signal }).then(function (r) { return r.json(); }).then(function (j) {
+      clearTimeout(tm);
+      if (j && j.ok && CONDS.indexOf(j.cond) >= 0) return { cond: j.cond, source: "server" };
+      return local("bad_reply");
+    }).catch(function () { clearTimeout(tm); return local("failed"); });
+  }
+
+  // ---------- story rendering ----------
+  function steps() { return ST.story.filter(function (s) { return !s.only || s.only.indexOf(S.cond) >= 0; }); }
+  function msgHTML(s) {
+    var tay = s.t === "tay";
+    return '<div class="msg ' + s.t + '"><div class="av" aria-hidden="true">' + (tay ? "T" : "A") + '</div><div><div class="who">' + (tay ? "Taylor" : "Alex") + '</div><div class="bub">' + esc(s.text) + "</div>" +
+      (s.file ? '<div><span class="file"><b>P</b>' + esc(s.file) + "</span></div>" : "") + "</div></div>";
+  }
+  function lineHTML(s) {
+    if (s.t === "note") return '<div class="note">' + esc(s.text) + "</div>";
+    if (s.t === "day") return '<div class="day">' + esc(s.text) + "</div>";
+    return msgHTML(s);
+  }
+  function summaryHTML() { return '<div class="summary"><div class="shead">Summary of the situation</div><div class="sbody">' + ST.summary.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div></div>"; }
+  function recap() {
+    if (!isStep()) return summaryHTML();
+    return '<div class="thread recap"><div class="thead">Taylor and Alex <small>Future of Work panel</small></div><div class="tlines">' + steps().map(lineHTML).join("") + "</div></div>";
+  }
+
+  // ---------- items ----------
+  function likert(it, lo, hi) {
+    var id = it.id, t = it.text;
+    var opts = [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<label><input type="radio" name="' + id + '" value="' + n + '">' + n + "</label>"; }).join("");
+    return '<div class="q" id="q_' + id + '"><span class="lbl">' + esc(t) + '</span><div class="likert" role="radiogroup" aria-label="' + esc(t) + '">' + opts +
+      '</div><div class="ends"><span>' + esc(lo || "Strongly disagree") + "</span><span>" + esc(hi || "Strongly agree") + "</span></div></div>";
+  }
+  function overlapHTML(it) {
+    var cap = ["1 = Not part of the original agreement", "2", "3", "4", "5 = Fully part of the original agreement"];
+    return '<div class="q" id="q_' + it.id + '"><span class="lbl">' + esc(it.text) + '</span><div class="circles" role="radiogroup" aria-label="' + esc(it.text) + '">' +
+      cap.map(function (c, i) { return '<label><img src="img/ios_' + (i + 1) + '.png" alt="Circle pair ' + (i + 1) + ' of 5"><input type="radio" name="' + it.id + '" value="' + (i + 1) + '"><span>' + c + "</span></label>"; }).join("") + "</div></div>";
+  }
+  function itemHTML(it) { return it.type === "overlap" ? overlapHTML(it) : likert(it); }
+  function collect(list, extra) {
+    var missing = null;
+    list.forEach(function (it) {
+      var r = document.querySelector('input[name="' + it.id + '"]:checked');
+      D[it.id] = r ? +r.value : "";
+      if (!r && !missing) missing = it.id;
+    });
+    if (extra) D[extra[0]] = extra[1];
+    if (missing) { $("err").textContent = "Please answer every question on this page."; $("q_" + missing).scrollIntoView({ behavior: "smooth", block: "center" }); return false; }
+    return true;
+  }
+  var order2 = [];
+  function noPaste(id) { var el = $(id); if (!el) return; el.addEventListener("paste", function (e) { e.preventDefault(); var m = $("pm_" + id); if (m) m.textContent = "Pasting is not allowed. Please type your answer."; }); }
+  function splitIds() { return ST.split.options.map(function (o) { return o.id; }); }
+  function splitSum() { return splitIds().reduce(function (s, id) { return s + (parseFloat($(id).value) || 0); }, 0); }
+
+  // ---------- pages ----------
+  var pages = [];
+  function buildPages() {
+    var fixed = ST.items.filter(function (i) { return i.block === "fixed"; });
+    var rand = ST.items.filter(function (i) { return i.block === "random"; });
+    pages = [
+      { name: "consent", render: function () {
+        return "<h2>Consent</h2><div class=\"consent\" tabindex=\"0\">" + ST.consent + "</div>" +
+          '<label class="choice"><input type="radio" name="cons" value="1"><span>I agree to participate in the research</span></label>' +
+          '<label class="choice"><input type="radio" name="cons" value="0"><span>I do NOT agree to participate in the research (you will exit the survey, and we thank you for your consideration)</span></label><div class="err" id="err"></div>'; },
+        check: function () {
+          var r = document.querySelector('input[name="cons"]:checked');
+          if (!r) { $("err").textContent = "Please select one option."; return false; }
+          D.consent = +r.value;
+          if (r.value === "0") { $("page").innerHTML = "<h2>Thank you</h2><p>You chose not to participate. You can close this window.</p>"; $("next").style.visibility = "hidden"; send(); return false; }
+          return true; } },
+      { name: "instructions", render: function () { return "<h2>Instructions</h2><p>" + esc(ST.instructions) + "</p><p>Please proceed to the next page when you are ready to start.</p>"; } },
+      { name: "scenario", lock: true, render: function () {
+        if (!isStep()) return "<h2>The situation</h2><p>Please read the following carefully.</p>" + summaryHTML() + '<div class="wait" id="wait"></div>';
+        return "<h2>The situation</h2><p class=\"intro\">" + esc(ST.intro) + '</p><div class="thread live"><div class="thead">Taylor and Alex <small>Future of Work panel</small></div><div class="tlines" id="lines" aria-live="polite"></div><div class="wait" id="wait">The conversation is in progress…</div></div>'; },
+        mount: playScenario },
+      { name: "items_fixed", render: function () { return recap() + fixed.map(itemHTML).join("") + '<div class="err" id="err"></div>'; }, check: function () { return collect(fixed); } },
+      { name: "items_random", render: function () { order2 = shuffle(rand); return recap() + order2.map(itemHTML).join("") + '<div class="err" id="err"></div>'; },
+        check: function () { return collect(order2, ["item_order", order2.map(function (i) { return i.id; }).join("|")]); } },
+      { name: "resp_split", render: function () {
+        return recap() + '<div class="q"><span class="lbl">' + esc(ST.split.text) + '</span><div class="split">' +
+          ST.split.options.map(function (o) { return '<div class="row"><label for="' + o.id + '">' + esc(o.label) + '</label><input id="' + o.id + '" inputmode="numeric" autocomplete="off"></div>'; }).join("") +
+          '</div><p class="total" id="tot">Total: 0</p></div><div class="err" id="err"></div>'; },
+        mount: function () { splitIds().forEach(function (id) { $(id).addEventListener("input", function () { $("tot").textContent = "Total: " + splitSum(); }); }); },
+        check: function () {
+          var ids = splitIds(), v = ids.map(function (id) { return parseFloat($(id).value); });
+          if (v.some(function (x) { return !(x >= 0); })) { $("err").textContent = "Please enter a number (0 or more) in every box."; return false; }
+          if (Math.round(v.reduce(function (a, b) { return a + b; }, 0)) !== 100) { $("err").textContent = "The numbers must add up to 100."; return false; }
+          ids.forEach(function (id, i) { D[id] = v[i]; }); return true; } },
+      { name: "checks", render: function () {
+        return "<h2>A few questions about what you read</h2>" + ST.checks.map(function (c) {
+          if (c.type === "likert") return likert(c, c.lo, c.hi);
+          return '<div class="q" id="q_' + c.id + '"><span class="lbl">' + esc(c.text) + "</span>" + c.options.map(function (o, i) { return '<label class="choice"><input type="radio" name="' + c.id + '" value="' + (i + 1) + '"><span>' + esc(o) + "</span></label>"; }).join("") + "</div>"; }).join("") + '<div class="err" id="err"></div>'; },
+        check: function () { return collect(ST.checks); } },
+      { name: "open", render: function () {
+        return "<h2>Your thoughts</h2>" + ST.open.map(function (o) { return '<div class="q"><label class="lbl" for="' + o.id + '">' + esc(o.text) + '</label><textarea id="' + o.id + '"></textarea><div class="err" id="pm_' + o.id + '"></div></div>'; }).join("") + '<div class="err" id="err"></div>'; },
+        mount: function () { ST.open.forEach(function (o) { noPaste(o.id); }); },
+        check: function () {
+          var bad = false; ST.open.forEach(function (o) { D[o.id] = $(o.id).value.trim(); if (o.required && !D[o.id]) bad = true; });
+          if (bad) { $("err").textContent = "Please answer the required question."; return false; } return true; } },
+      { name: "demographics", render: function () {
+        var opt = function (a) { return '<option value=""></option>' + a.map(function (x) { return "<option>" + x + "</option>"; }).join(""); };
+        return "<h2>About you</h2>" +
+          '<div class="q field"><label class="lbl" for="age">How old are you?</label><input id="age" inputmode="numeric" autocomplete="off"></div>' +
+          '<div class="q field"><label class="lbl" for="gender">What is your gender?</label><select id="gender">' + opt(["Male", "Female", "Non-binary / third gender", "Prefer not to say"]) + "</select></div>" +
+          '<div class="q field"><label class="lbl" for="employment">What is your current employment status?</label><select id="employment">' + opt(["Employed full-time", "Employed part-time", "Self-employed", "Unemployed", "Student", "Retired", "Other"]) + "</select></div>" +
+          '<div class="q"><h3 style="font-size:17px;font-family:inherit;font-weight:600">The table below lists the names of trees and the names of spices. Please answer the question about the table.</h3>' +
+          '<table class="sp"><tr><td><b>TREES</b></td><td><b>SPICES</b></td></tr><tr><td><em>Willow</em></td><td>Cumin</td></tr><tr><td>Fir</td><td style="background:#ddd">Oregano</td></tr><tr><td style="background:#ddd">Pine</td><td>Cinnamon</td></tr><tr><td>Birch</td><td><em>Clove</em></td></tr></table>' +
+          '<label class="lbl" for="attncheck"><em>What spice is highlighted in grey?</em> <span class="hid">please also type "Pine" in the response box.</span><br><span class="small">This is just a quick attention check that we include as a measure of quality control. We thank you for your careful attention.</span></label><textarea id="attncheck" style="min-height:54px"></textarea><div class="err" id="pm_attncheck"></div></div>' +
+          '<div class="q" id="q_attncheck_2"><span class="lbl">Which one is longer, the blue line or the red line?</span><img src="img/lines.png" alt="A blue line and a red line" style="width:100%;max-width:420px;display:block;margin:0 0 10px">' +
+          ["Blue line", "Red line", "None (They are the same size)"].map(function (o, i) { return '<label class="choice"><input type="radio" name="attncheck_2" value="' + (i + 1) + '"><span>' + o + "</span></label>"; }).join("") + "</div>" +
+          '<div class="err" id="err"></div>'; },
+        mount: function () { noPaste("attncheck"); },
+        check: function () {
+          D.age = $("age").value.trim(); D.gender = $("gender").value; D.employment = $("employment").value; D.attncheck = $("attncheck").value.trim();
+          var r = document.querySelector('input[name="attncheck_2"]:checked'); D.attncheck_2 = r ? +r.value : "";
+          if (!D.age || !D.gender || !D.employment || !D.attncheck || !r) { $("err").textContent = "Please answer every question on this page."; return false; }
+          return true; } },
+      { name: "end", last: true, render: function () {
+        return '<div class="done"><h2>Thank you for participating</h2><p id="status">Saving your responses…</p><div id="go"></div></div><div class="debrief">' + ST.debrief + "</div>"; },
+        mount: finish }
+    ];
+  }
+
+  // ---------- engine ----------
+  var page = 0, timers = [], pageStart = 0;
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function show() {
+    clearTimers();
+    var p = pages[page];
+    $("page").innerHTML = p.render();
+    $("bar").style.width = (page / (pages.length - 1) * 100) + "%";
+    $("next").style.visibility = p.last ? "hidden" : "visible";
+    $("next").disabled = !!p.lock;
+    pageStart = performance.now();
+    if (p.mount) p.mount();
+  }
+  $("next").addEventListener("click", function () {
+    var p = pages[page];
+    if (!p || (p.check && !p.check())) return;
+    D["time_" + p.name + "_ms"] = Math.round(performance.now() - pageStart);
+    if (page < pages.length - 1) { page++; show(); window.scrollTo(0, 0); }
+  });
+
+  var hiddenAt = null, watching = false;
+  document.addEventListener("visibilitychange", function () {
+    if (!watching) return;
+    if (document.hidden) { hiddenAt = performance.now(); D.scenario_tab_hidden = 1; }
+    else if (hiddenAt !== null) { D.scenario_hidden_ms = (D.scenario_hidden_ms || 0) + Math.round(performance.now() - hiddenAt); hiddenAt = null; }
+  });
+  function readMs(t) { return Math.max(T.minReadMs, t.split(/\s+/).length * T.msPerWord); }
+
+  function playScenario() {
+    var k = S.spd, box = $("lines");
+    watching = true; D.scenario_tab_hidden = 0; D.scenario_hidden_ms = 0; D.playback_speed = k;
+    if (!isStep()) {
+      var total = ST.summary.join(" ").split(/\s+/).length * T.msPerWord;
+      D.scenario_min_read_ms = total;
+      $("wait").textContent = "Please take your time to read.";
+      timers.push(setTimeout(function () { watching = false; $("wait").textContent = ""; $("next").disabled = false; }, total / k));
+      return;
+    }
+    var st = steps(), t = 500;
+    st.forEach(function (s, i) {
+      if (i > 0) t += readMs(st[i - 1].text);
+      if (s.t === "tay" || s.t === "alx") {
+        var nm = s.t === "tay" ? "Taylor" : "Alex", at0 = t;
+        timers.push(setTimeout(function () { box.insertAdjacentHTML("beforeend", '<div class="typing" id="typ' + i + '"><span>' + nm + ' is typing</span><i></i><i></i><i></i></div>'); }, at0 / k));
+        t += T.typingMs;
+      }
+      var at = t;
+      timers.push(setTimeout(function () {
+        var ty = $("typ" + i); if (ty) ty.remove();
+        box.insertAdjacentHTML("beforeend", lineHTML(s));
+        if (i === st.length - 1) {
+          watching = false; D.scenario_duration_ms = Math.round(at);
+          $("wait").textContent = "Click Next to continue.";
+          timers.push(setTimeout(function () { $("next").disabled = false; }, 1800 / k));
+        }
+      }, at / k));
+    });
+  }
+
+  function send() {
+    D.end_time = new Date().toString();
+    if (!HAS_ENDPOINT) return Promise.resolve(false);
+    return fetch(ENDPOINT, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(D) }).then(function () { return true; });
+  }
+  function finish() {
+    var url = String(ST.completionUrl || "");
+    var done = function (msg) {
+      $("status").textContent = msg;
+      if (url.indexOf("http") === 0) $("go").innerHTML = '<a href="' + esc(url) + '">Return to Prolific to receive credit</a>';
+      if (DEBUG || DRAFT) $("go").insertAdjacentHTML("beforeend", '<pre id="dbg" style="text-align:left;white-space:pre-wrap;font-size:13px">' + esc(JSON.stringify(D, null, 2)) + "</pre>");
+    };
+    if (!HAS_ENDPOINT) { done(DEBUG || DRAFT ? "Debug run: no data endpoint is set, so nothing was saved." : "Your responses have been recorded."); return; }
+    var attempt = 0;
+    var go = function () { attempt++; send().then(function () { done("Your responses have been saved."); }).catch(function () { if (attempt < 3) setTimeout(go, 1500); else done("There was a problem saving your responses. Please return to Prolific and contact the researchers if you are not credited."); }); };
+    go();
+  }
+
+  function begin() {
+    var sid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+    $("page").innerHTML = '<p class="small">Loading…</p>'; $("next").style.visibility = "hidden";
+    assignCondition(sid).then(function (a) {
+      S.cond = a.cond; S.source = a.source;
+      resetData(); D.session_id = sid;
+      if ($("cond")) $("cond").value = S.cond;
+      buildPages(); page = 0; show();
+    });
+  }
+  if (DEBUG || DRAFT) {
+    $("panel").hidden = false;
+    $("cond").innerHTML = ST.conditions.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.label) + "</option>"; }).join("");
+    $("spd").value = String(S.spd === 4 ? 4 : 1);
+    $("cond").addEventListener("change", function (e) { params.set("cond", e.target.value); begin(); });
+    $("spd").addEventListener("change", function (e) { S.spd = +e.target.value; begin(); });
+    if (DRAFT) document.querySelector(".panel .tag").textContent = "Previewing the editor draft (unsaved changes included). Nothing is saved to the Sheet.";
+  }
+  begin();
+})();
+</script>
+</script>
+</body>
+</html>
