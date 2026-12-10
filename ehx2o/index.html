@@ -72,6 +72,7 @@ textarea{width:100%;min-height:90px;padding:8px 12px;border:1px solid var(--rule
 .summary .shead{padding:10px 16px;background:#f3f4f6;border-bottom:1px solid var(--rule);font-weight:600;font-size:15px}
 .summary .sbody{padding:16px 20px}
 .summary .sbody p{margin:0 0 .9em}
+.summary .sbody.live p{animation:up .35s ease-out}
 
 /* ----- items ----- */
 .likert{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -223,7 +224,7 @@ table.sp td{border:1px solid #888;padding:3px 12px}
           return true; } },
       { name: "instructions", render: function () { return "<h2>Instructions</h2><p>" + esc(ST.instructions) + "</p><p>Please proceed to the next page when you are ready to start.</p>"; } },
       { name: "scenario", lock: true, render: function () {
-        if (!isStep()) return "<h2>The situation</h2><p>Please read the following carefully.</p>" + summaryHTML() + '<div class="wait" id="wait"></div>';
+        if (!isStep()) return "<h2>The situation</h2><p>Please read the following carefully. The summary will appear one part at a time.</p>" + '<div class="summary"><div class="shead">Summary of the situation</div><div class="sbody live" id="lines" aria-live="polite"></div></div><div class="wait" id="wait"></div>';
         return "<h2>The situation</h2><p class=\"intro\">" + esc(ST.intro) + '</p><div class="thread live"><div class="thead">Taylor and Alex <small>Future of Work panel</small></div><div class="tlines" id="lines" aria-live="polite"></div><div class="wait" id="wait">The conversation is in progress…</div></div>'; },
         mount: playScenario },
       { name: "items_fixed", render: function () { return recap() + fixed.map(itemHTML).join("") + '<div class="err" id="err"></div>'; }, check: function () { return collect(fixed); } },
@@ -309,7 +310,18 @@ table.sp td{border:1px solid #888;padding:3px 12px}
       var total = ST.summary.join(" ").split(/\s+/).length * T.msPerWord;
       D.scenario_min_read_ms = total;
       $("wait").textContent = "Please take your time to read.";
-      timers.push(setTimeout(function () { watching = false; $("wait").textContent = ""; $("next").disabled = false; }, total / k));
+      var tp = 500;
+      ST.summary.forEach(function (p, i) {
+        if (i > 0) tp += readMs(ST.summary[i - 1]);
+        var at = tp;
+        timers.push(setTimeout(function () {
+          box.insertAdjacentHTML("beforeend", "<p>" + esc(p) + "</p>");
+          if (i === ST.summary.length - 1) {
+            D.scenario_duration_ms = Math.round(at);
+            timers.push(setTimeout(function () { watching = false; $("wait").textContent = "Click Next to continue."; $("next").disabled = false; }, readMs(p) / k));
+          }
+        }, at / k));
+      });
       return;
     }
     var st = steps(), t = 500;

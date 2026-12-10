@@ -1,13 +1,13 @@
 window.STUDY = {
   "id": "subagreement",
-  "version": "pilot04_blowbyblow",
+  "version": "pilot04b_blowbyblow",
   "endpoint": "https://script.google.com/macros/s/AKfycby0CNvOxVTUYkx6X1Nub8um-EMBbKC-Q0NnQjBzRJ083U9xajyGCb6WGkHRMVQ6dMse/exec",
   "completionUrl": "https://app.prolific.com/submissions/complete?cc=C1PXGB0C",
   "timing": { "minReadMs": 2000, "msPerWord": 250, "typingMs": 1300, "assignTimeoutMs": 5000 },
   "conditions": [
     { "id": "A_step_mid", "label": "A: step by step, rated before Alex replies", "format": "steps", "note": "Thread stops at Taylor's slide request. Ratings asked before Alex responds." },
-    { "id": "B_step_end", "label": "B: step by step, rated after Alex sends slides", "format": "steps", "note": "Same thread, continues until Alex sends the slides. Ratings asked at the end." },
-    { "id": "C_retro", "label": "C: retrospective summary", "format": "summary", "note": "One past-tense summary card. Ratings asked after reading it." }
+    { "id": "B_step_agree", "label": "B: step by step, rated after Alex agrees to send slides", "format": "steps", "note": "Same thread, continues until Alex agrees to send the slides (not sent yet). Ratings asked at the end." },
+    { "id": "C_retro", "label": "C: retrospective summary", "format": "summary", "note": "Past-tense summary card, shown one paragraph at a time. Ratings asked after reading it." }
   ],
   "instructions": "In this survey, you will read a short scenario and answer some questions about it.",
   "intro": "Imagine that you work at a consulting firm. You are reading the messages between two colleagues, Taylor and Alex. The messages will appear one at a time. Please read each one as it appears.",
@@ -19,8 +19,7 @@ window.STUDY = {
     { "t": "day", "text": "Later" },
     { "t": "tay", "text": "Hi Alex, for planning reasons I need your finished slides two weeks before the panel, since you've already agreed to give the talk." },
     { "t": "note", "text": "Taylor does not ask Alex about this first." },
-    { "t": "alx", "text": "Here are the finished slides.", "file": "Alex_slides_final.pptx", "only": ["B_step_end"] },
-    { "t": "note", "text": "Alex sends Taylor the finished slides two weeks before the panel. The panel takes place as planned.", "only": ["B_step_end"] }
+    { "t": "alx", "text": "Sure, I'll send you the finished slides two weeks before the panel.", "only": ["B_step_agree"] }
   ],
   "summary": [
     "Imagine that you work at a consulting firm.",
@@ -51,7 +50,7 @@ window.STUDY = {
   },
   "checks": [
     { "id": "mc_ask", "type": "mc", "text": "In the situation you read, what did Taylor ask Alex to do in addition to giving the talk?", "options": ["Send finished slides two weeks before the panel", "Bring printed handouts to the panel", "Help organize the panel schedule", "Stay for a discussion after the panel"] },
-    { "id": "mc_outcome", "type": "mc", "text": "When you answered the questions about the situation, what had Alex done about the slides?", "options": ["Alex had sent the slides two weeks before the panel", "Alex had refused to send the slides early", "The situation had not yet said what Alex would do"] },
+    { "id": "mc_outcome", "type": "mc", "text": "When you answered the questions about the situation, what had Alex done about the slides?", "options": ["Alex had sent the slides two weeks before the panel", "Alex had refused to send the slides early", "The situation had not yet said what Alex would do", "Alex had agreed to send the slides, but had not sent them yet"] },
     { "id": "mc_timing", "type": "likert", "text": "While answering the questions, how much were you thinking about what was happening at that moment, versus looking back on what had already happened?", "lo": "What was happening at that moment", "hi": "Looking back on what had already happened" }
   ],
   "open": [
