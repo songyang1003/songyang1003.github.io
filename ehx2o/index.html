@@ -53,6 +53,9 @@ textarea{width:100%;min-height:90px;padding:8px 12px;border:1px solid var(--rule
 .tay .who{color:var(--tay)}.alx .who{color:var(--alx)}
 .bub{display:inline-block;padding:9px 13px;border-radius:4px 12px 12px 12px}
 .tay .bub{background:var(--taybg)}.alx .bub{background:var(--alxbg)}
+.draft .bub{background:#fff;border:1.5px dashed var(--tay)}
+.dtag{font-weight:500;font-size:11.5px;color:var(--mute);background:#eef0f4;border-radius:4px;padding:1px 6px;margin-left:6px}
+.ends .mid{text-align:center}.ends .hi{text-align:right}
 .file{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:7px 11px;border:1px solid var(--rule);border-radius:8px;background:#fff;font-size:14px}
 .file b{display:inline-block;width:22px;height:22px;border-radius:4px;background:#c43e1c;color:#fff;font-size:11px;line-height:22px;text-align:center}
 .typing{font-size:13px;color:var(--mute);font-style:italic;display:flex;align-items:center;gap:8px}
@@ -132,6 +135,7 @@ table.sp td{border:1px solid #888;padding:3px 12px}
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var cdef = function () { return ST.conditions.filter(function (c) { return c.id === S.cond; })[0]; };
   var isStep = function () { return cdef().format === "steps"; };
+  var tx = function (v) { return (v && typeof v === "object") ? (v[S.cond] !== undefined ? v[S.cond] : v.default) : v; };
 
   function resetData() {
     D = {
@@ -149,7 +153,7 @@ table.sp td{border:1px solid #888;padding:3px 12px}
     if (CONDS.indexOf(forced) >= 0) return Promise.resolve({ cond: forced, source: "url" });
     var local = function (why) { return { cond: CONDS[Math.floor(Math.random() * CONDS.length)], source: "local_random" + (why ? ":" + why : "") }; };
     if (!HAS_ENDPOINT) return Promise.resolve(local("no_endpoint"));
-    var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, T.assignTimeoutMs || 5000);
+    var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, T.assignTimeoutMs || 15000);
     var url = ENDPOINT + "?action=assign&version=" + encodeURIComponent(ST.version) + "&session=" + encodeURIComponent(sessionId) +
       "&conds=" + encodeURIComponent(CONDS.join(",")) + "&debug=" + (DEBUG || DRAFT ? 1 : 0);
     return fetch(url, { signal: ctl.signal }).then(function (r) { return r.json(); }).then(function (j) {
@@ -162,13 +166,14 @@ table.sp td{border:1px solid #888;padding:3px 12px}
   // ---------- story rendering ----------
   function steps() { return ST.story.filter(function (s) { return !s.only || s.only.indexOf(S.cond) >= 0; }); }
   function msgHTML(s) {
+    if (s.t === "draft") return '<div class="msg tay draft"><div class="av" aria-hidden="true">T</div><div><div class="who">Taylor <span class="dtag">Draft, not sent</span></div><div class="bub">' + esc(tx(s.text)) + "</div></div></div>";
     var tay = s.t === "tay";
-    return '<div class="msg ' + s.t + '"><div class="av" aria-hidden="true">' + (tay ? "T" : "A") + '</div><div><div class="who">' + (tay ? "Taylor" : "Alex") + '</div><div class="bub">' + esc(s.text) + "</div>" +
+    return '<div class="msg ' + s.t + '"><div class="av" aria-hidden="true">' + (tay ? "T" : "A") + '</div><div><div class="who">' + (tay ? "Taylor" : "Alex") + '</div><div class="bub">' + esc(tx(s.text)) + "</div>" +
       (s.file ? '<div><span class="file"><b>P</b>' + esc(s.file) + "</span></div>" : "") + "</div></div>";
   }
   function lineHTML(s) {
-    if (s.t === "note") return '<div class="note">' + esc(s.text) + "</div>";
-    if (s.t === "day") return '<div class="day">' + esc(s.text) + "</div>";
+    if (s.t === "note") return '<div class="note">' + esc(tx(s.text)) + "</div>";
+    if (s.t === "day") return '<div class="day">' + esc(tx(s.text)) + "</div>";
     return msgHTML(s);
   }
   function summaryHTML() { return '<div class="summary"><div class="shead">Summary of the situation</div><div class="sbody">' + ST.summary.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div></div>"; }
@@ -179,17 +184,17 @@ table.sp td{border:1px solid #888;padding:3px 12px}
 
   // ---------- items ----------
   function likert(it, lo, hi) {
-    var id = it.id, t = it.text;
+    var id = it.id, t = tx(it.text); lo = tx(lo); hi = tx(hi); var mid = tx(it.mid);
     var opts = [1, 2, 3, 4, 5, 6, 7].map(function (n) { return '<label><input type="radio" name="' + id + '" value="' + n + '">' + n + "</label>"; }).join("");
     return '<div class="q" id="q_' + id + '"><span class="lbl">' + esc(t) + '</span><div class="likert" role="radiogroup" aria-label="' + esc(t) + '">' + opts +
-      '</div><div class="ends"><span>' + esc(lo || "Strongly disagree") + "</span><span>" + esc(hi || "Strongly agree") + "</span></div></div>";
+      '</div><div class="ends"><span>' + esc(lo || "Strongly disagree") + "</span>" + (mid ? '<span class="mid">' + esc(mid) + "</span>" : "") + '<span class="hi">' + esc(hi || "Strongly agree") + "</span></div></div>";
   }
   function overlapHTML(it) {
     var cap = ["1 = Not part of the original agreement", "2", "3", "4", "5 = Fully part of the original agreement"];
-    return '<div class="q" id="q_' + it.id + '"><span class="lbl">' + esc(it.text) + '</span><div class="circles" role="radiogroup" aria-label="' + esc(it.text) + '">' +
+    return '<div class="q" id="q_' + it.id + '"><span class="lbl">' + esc(tx(it.text)) + '</span><div class="circles" role="radiogroup" aria-label="' + esc(tx(it.text)) + '">' +
       cap.map(function (c, i) { return '<label><img src="img/ios_' + (i + 1) + '.png" alt="Circle pair ' + (i + 1) + ' of 5"><input type="radio" name="' + it.id + '" value="' + (i + 1) + '"><span>' + c + "</span></label>"; }).join("") + "</div></div>";
   }
-  function itemHTML(it) { return it.type === "overlap" ? overlapHTML(it) : likert(it); }
+  function itemHTML(it) { return it.type === "overlap" ? overlapHTML(it) : likert(it, it.lo, it.hi); }
   function collect(list, extra) {
     var missing = null;
     list.forEach(function (it) {
@@ -231,7 +236,7 @@ table.sp td{border:1px solid #888;padding:3px 12px}
       { name: "items_random", render: function () { order2 = shuffle(rand); return recap() + order2.map(itemHTML).join("") + '<div class="err" id="err"></div>'; },
         check: function () { return collect(order2, ["item_order", order2.map(function (i) { return i.id; }).join("|")]); } },
       { name: "resp_split", render: function () {
-        return recap() + '<div class="q"><span class="lbl">' + esc(ST.split.text) + '</span><div class="split">' +
+        return recap() + '<div class="q"><span class="lbl">' + esc(tx(ST.split.text)) + '</span><div class="split">' +
           ST.split.options.map(function (o) { return '<div class="row"><label for="' + o.id + '">' + esc(o.label) + '</label><input id="' + o.id + '" inputmode="numeric" autocomplete="off"></div>'; }).join("") +
           '</div><p class="total" id="tot">Total: 0</p></div><div class="err" id="err"></div>'; },
         mount: function () { splitIds().forEach(function (id) { $(id).addEventListener("input", function () { $("tot").textContent = "Total: " + splitSum(); }); }); },
@@ -243,7 +248,7 @@ table.sp td{border:1px solid #888;padding:3px 12px}
       { name: "checks", render: function () {
         return "<h2>A few questions about what you read</h2>" + ST.checks.map(function (c) {
           if (c.type === "likert") return likert(c, c.lo, c.hi);
-          return '<div class="q" id="q_' + c.id + '"><span class="lbl">' + esc(c.text) + "</span>" + c.options.map(function (o, i) { return '<label class="choice"><input type="radio" name="' + c.id + '" value="' + (i + 1) + '"><span>' + esc(o) + "</span></label>"; }).join("") + "</div>"; }).join("") + '<div class="err" id="err"></div>'; },
+          return '<div class="q" id="q_' + c.id + '"><span class="lbl">' + esc(tx(c.text)) + "</span>" + c.options.map(function (o, i) { return '<label class="choice"><input type="radio" name="' + c.id + '" value="' + (i + 1) + '"><span>' + esc(o) + "</span></label>"; }).join("") + "</div>"; }).join("") + '<div class="err" id="err"></div>'; },
         check: function () { return collect(ST.checks); } },
       { name: "open", render: function () {
         return "<h2>Your thoughts</h2>" + ST.open.map(function (o) { return '<div class="q"><label class="lbl" for="' + o.id + '">' + esc(o.text) + '</label><textarea id="' + o.id + '"></textarea><div class="err" id="pm_' + o.id + '"></div></div>'; }).join("") + '<div class="err" id="err"></div>'; },
@@ -354,7 +359,13 @@ table.sp td{border:1px solid #888;padding:3px 12px}
     var url = String(ST.completionUrl || "");
     var done = function (msg) {
       $("status").textContent = msg;
-      if (url.indexOf("http") === 0) $("go").innerHTML = '<a href="' + esc(url) + '">Return to Prolific to receive credit</a>';
+      if (url.indexOf("http") === 0) {
+        var code = (url.match(/[?&]cc=([^&]+)/) || [])[1] || "";
+        $("go").innerHTML = '<a href="' + esc(url) + '">Return to Prolific to receive credit</a>' +
+          (code ? '<p class="small">Completion code: <strong>' + esc(code) + '</strong></p>' : '') +
+          (DEBUG || DRAFT ? '' : '<p class="small" id="redir">You will be returned to Prolific automatically in 15 seconds.</p>');
+        if (!(DEBUG || DRAFT)) setTimeout(function () { location.href = url; }, 15000);
+      }
       if (DEBUG || DRAFT) $("go").insertAdjacentHTML("beforeend", '<pre id="dbg" style="text-align:left;white-space:pre-wrap;font-size:13px">' + esc(JSON.stringify(D, null, 2)) + "</pre>");
     };
     if (!HAS_ENDPOINT) { done(DEBUG || DRAFT ? "Debug run: no data endpoint is set, so nothing was saved." : "Your responses have been recorded."); return; }
