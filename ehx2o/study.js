@@ -2,7 +2,7 @@ window.STUDY = {
   "id": "subagreement",
   "version": "pilot04c_projretro",
   "endpoint": "https://script.google.com/macros/s/AKfycby2AXrRv5b-x34bP4Lwp8Hng8w2CbI1UiXq7EM0l-jf4lYTUAQPZ-fIrwpiXgq6z15KAA/exec",
-  "completionUrl": "https://app.prolific.com/submissions/complete?cc=C1PXGB0C",
+  "completionUrl": "https://app.prolific.com/submissions/complete?cc=C1RI77TM",
   "timing": {
     "minReadMs": 2000,
     "msPerWord": 250,
