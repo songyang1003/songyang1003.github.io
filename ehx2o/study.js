@@ -96,20 +96,9 @@ window.STUDY = {
       "type": "likert",
       "block": "fixed",
       "text": {
-        "A_pro": "Should Taylor ask Alex whether Alex agrees to send finished slides two weeks before the panel, or is it fine for Taylor to send the message as it is?",
-        "B_retro": "Should Taylor have asked Alex whether Alex agreed to send finished slides two weeks before the panel, or was it fine for Taylor to send the message as it was?",
-        "C_agree": "Should Taylor have asked Alex whether Alex agreed to send finished slides two weeks before the panel, or was it fine for Taylor to send the message as it was?"
-      },
-      "lo": {
-        "A_pro": "Taylor should ask Alex",
-        "B_retro": "Taylor should have asked Alex",
-        "C_agree": "Taylor should have asked Alex"
-      },
-      "mid": "No preference",
-      "hi": {
-        "A_pro": "Fine to send it as it is",
-        "B_retro": "Fine that Taylor sent it as it was",
-        "C_agree": "Fine that Taylor sent it as it was"
+        "A_pro": "Before sending this message, Taylor should ask Alex whether Alex agrees to send finished slides two weeks before the panel.",
+        "B_retro": "Before sending this message, Taylor should have asked Alex whether Alex agreed to send finished slides two weeks before the panel.",
+        "C_agree": "Before sending this message, Taylor should have asked Alex whether Alex agreed to send finished slides two weeks before the panel."
       }
     },
     {
