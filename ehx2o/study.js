@@ -41,6 +41,10 @@ window.STUDY = {
       "text": "Hi Alex! Would you be willing to give a 20-minute talk at the panel about your experiences as a consultant?"
     },
     {
+      "t": "note",
+      "text": "When Taylor asks, Taylor does not mention anything about slides."
+    },
+    {
       "t": "alx",
       "text": "Sure, I'd be happy to give the talk."
     },
