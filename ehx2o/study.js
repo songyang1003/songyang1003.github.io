@@ -1,7 +1,7 @@
 window.STUDY = {
   "id": "subagreement",
   "version": "pilot04c_projretro",
-  "endpoint": "https://script.google.com/macros/s/AKfycby0CNvOxVTUYkx6X1Nub8um-EMBbKC-Q0NnQjBzRJ083U9xajyGCb6WGkHRMVQ6dMse/exec",
+  "endpoint": "https://script.google.com/macros/s/AKfycby2AXrRv5b-x34bP4Lwp8Hng8w2CbI1UiXq7EM0l-jf4lYTUAQPZ-fIrwpiXgq6z15KAA/exec",
   "completionUrl": "https://app.prolific.com/submissions/complete?cc=C1PXGB0C",
   "timing": {
     "minReadMs": 2000,
@@ -122,9 +122,9 @@ window.STUDY = {
       "type": "likert",
       "block": "fixed",
       "text": {
-        "A_pro": "If Taylor sends this message, Alex would be right to feel annoyed about the slide deadline.",
-        "B_retro": "Given the message Taylor sent, Alex would be right to feel annoyed about the slide deadline.",
-        "C_agree": "Given the message Taylor sent, Alex would be right to feel annoyed about the slide deadline."
+        "A_pro": "If Taylor sends this message, Alex would have the right to feel annoyed about the slide deadline.",
+        "B_retro": "Given the message Taylor sent, Alex has the right to feel annoyed about the slide deadline.",
+        "C_agree": "Given the message Taylor sent, Alex has the right to feel annoyed about the slide deadline."
       }
     },
     {
